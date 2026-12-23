@@ -41,12 +41,15 @@
 #include <vector>
 #include <map>
 #include <string>
+#include <cstdarg>
 
 #ifdef HAVE_WAYLAND
-#include <xkbcommon/xkbcommon.h>
 #include <sys/mman.h>
-#include "wayland-client.h"
-#include "wayland-egl.h"
+#include <wayland-client.h>
+#include <wayland-egl.h>
+#ifdef HAVE_XKB
+#include <xkbcommon/xkbcommon.h>
+#endif
 #endif
 
 #ifdef HAVE_WESTEROS
@@ -227,6 +230,7 @@ typedef struct _EssCtx
    struct wl_shell_surface *shellSurface;
    struct wl_shell *wlshell;
 
+   #ifdef HAVE_XKB
    struct xkb_context *xkbCtx;
    struct xkb_keymap *xkbKeymap;
    struct xkb_state *xkbState;
@@ -235,6 +239,8 @@ typedef struct _EssCtx
    xkb_mod_index_t modShift;
    xkb_mod_index_t modCaps;
    unsigned int modMask;
+   #endif
+
    #endif
    #ifdef HAVE_WESTEROS
    WstGLCtx *glCtx;
@@ -2464,6 +2470,7 @@ static void essKeyboardKeymap( void *data, struct wl_keyboard *keyboard, uint32_
 {
    EssCtx *ctx= (EssCtx*)data;
 
+   #ifdef HAVE_XKB
    if ( format == WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1 )
    {
       void *map= mmap( 0, size, PROT_READ, MAP_SHARED, fd, 0 );
@@ -2510,6 +2517,7 @@ static void essKeyboardKeymap( void *data, struct wl_keyboard *keyboard, uint32_
          munmap( map, size );
       }
    }
+   #endif
 
    close( fd );
 }
@@ -2590,6 +2598,8 @@ static void essKeyboardModifiers( void *data, struct wl_keyboard *keyboard, uint
                                   uint32_t mods_locked, uint32_t group )
 {
    EssCtx *ctx= (EssCtx*)data;
+
+   #ifdef HAVE_XKB
    if ( ctx->xkbState )
    {
       int wasActive, nowActive, key;
@@ -2634,6 +2644,7 @@ static void essKeyboardModifiers( void *data, struct wl_keyboard *keyboard, uint
          essUpdateModifierKey( ctx, nowActive, key );
       }
    }
+   #endif
 }
 
 static void essKeyboardRepeatInfo( void *data, struct wl_keyboard *keyboard, int32_t rate, int32_t delay )
@@ -3209,6 +3220,7 @@ static void essPlatformTermWayland( EssCtx *ctx )
          ctx->wldisplay= 0;
       }
 
+      #ifdef HAVE_XKB
       if ( ctx->xkbCtx )
       {
          if ( ctx->xkbKeymap )
@@ -3226,6 +3238,7 @@ static void essPlatformTermWayland( EssCtx *ctx )
          xkb_context_unref( ctx->xkbCtx );
          ctx->xkbCtx= 0;
       }
+      #endif
    }
 }
 

@@ -39,11 +39,14 @@ libessos_la_LDFLAGS = $(AM_LDFLAGS) -lEGL -ldl -lpthread
 
 if HAVE_WAYLAND
 if HAVE_WAYLAND_EGL
+libessos_la_CXXFLAGS += -DHAVE_WAYLAND $(WAYLAND_CFLAGS)
+libessos_la_LDFLAGS += $(WAYLAND_EGL_LIBS) $(WAYLAND_LIBS)
+endif
+endif
+
 if HAVE_XKB
-libessos_la_CXXFLAGS += -DHAVE_WAYLAND $(WAYLAND_CFLAGS) $(XKBCOMMON_CFLAGS)
-libessos_la_LDFLAGS += $(WAYLAND_EGL_LIBS) $(WAYLAND_LIBS) $(XKBCOMMON_LIBS)
-endif
-endif
+libessos_la_CXXFLAGS += -DHAVE_XKB $(XKBCOMMON_CFLAGS)
+libessos_la_LDFLAGS += $(XKBCOMMON_LIBS)
 endif
 
 if HAVE_EGL
