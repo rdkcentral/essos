@@ -47,9 +47,8 @@
 #include <sys/mman.h>
 #include <wayland-client.h>
 #include <wayland-egl.h>
-#include <simpleshell-client-protocol.h>
 #ifdef HAVE_XKB
-#include <xkbcommon.h>
+#include <xkbcommon/xkbcommon.h>
 #endif
 #endif
 

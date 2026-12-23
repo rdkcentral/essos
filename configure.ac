@@ -56,7 +56,23 @@ HAVE_XKB=" "
 PKG_CHECK_MODULES([EGL], [egl >= 0.0], [HAVE_EGL=true], [HAVE_EGL=false])
 PKG_CHECK_MODULES([WAYLAND],[wayland-client >= 1.6.0], [HAVE_WAYLAND=true], [HAVE_WAYLAND=false])
 PKG_CHECK_MODULES([WAYLAND_EGL],[wayland-egl >= 0.0.0], [HAVE_WAYLAND_EGL=true], [HAVE_WAYLAND_EGL=false])
-PKG_CHECK_MODULES([XKBCOMMON],[xkbcommon >= 0.5.0], [HAVE_XKB=true], [HAVE_XKB=false])
+AC_ARG_ENABLE([xkbcommon],
+  [ --disable-xkbcommon   Disable xkbcommon support],
+  [ case "${enableval}" in
+    yes) enablexkbcommon=true ;;
+    no)  enablexkbcommon=false ;;
+    *) AC_MSG_ERROR([bad value ${enableval} for --enable-xkbcommon]) ;;
+   esac],[enablexkbcommon=true])
+if test "x$enablexkbcommon" = xtrue; then
+  PKG_CHECK_MODULES([XKBCOMMON],[xkbcommon >= 0.5.0], [HAVE_XKB=true], [HAVE_XKB=false])
+else
+  HAVE_XKB=false
+fi
+
+PKG_CONFIG_EXTRA_REQUIRES=
+if test "x$HAVE_XKB" = xtrue; then
+  PKG_CONFIG_EXTRA_REQUIRES=xkbcommon
+fi
 
 AM_CONDITIONAL([HAVE_EGL], [test x$HAVE_EGL = xtrue])
 AM_CONDITIONAL([HAVE_WAYLAND], [test x$HAVE_WAYLAND = xtrue])
@@ -95,5 +111,6 @@ AC_SUBST(HAVE_EGL)
 AC_SUBST(HAVE_WAYLAND)
 AC_SUBST(HAVE_WAYLAND_EGL)
 AC_SUBST(HAVE_XKB)
+AC_SUBST(PKG_CONFIG_EXTRA_REQUIRES)
 AC_OUTPUT
 

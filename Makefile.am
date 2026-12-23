@@ -45,7 +45,7 @@ endif
 endif
 
 if HAVE_XKB
-libessos_la_CXXFLAGS += $(XKBCOMMON_CFLAGS)
+libessos_la_CXXFLAGS += -DHAVE_XKB $(XKBCOMMON_CFLAGS)
 libessos_la_LDFLAGS += $(XKBCOMMON_LIBS)
 endif
 
